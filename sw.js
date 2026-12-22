@@ -1,16 +1,6 @@
-// Network first, so a new version shows up right away; the saved copy is for when there's no internet.
-// tools/bundle.py fills in the version. Other apps share this address, so only this game's old copies are removed.
-var CACHE = 'community-day-7f02a62e50';
-var FILES = ['./', './manifest.webmanifest', './icon-192.png'];
-self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
+// The game moved to /future-leaders-game/. This removes the old offline copy kept for this address, then itself.
+self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('community-day-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }));
-  self.clients.claim();
-});
-self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET' || e.request.url.indexOf(self.registration.scope) !== 0) return;
-  e.respondWith(fetch(e.request).then(function (r) {
-    if (r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
-    return r;
-  }).catch(function () { return caches.open(CACHE).then(function (c) { return c.match(e.request, { ignoreSearch: true }).then(function (r) { return r || c.match('./'); }); }); }));
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('community-day-') === 0; }).map(function (k) { return caches.delete(k); })); })
+    .then(function () { return self.registration.unregister(); }));
 });
